@@ -1,0 +1,55 @@
+{
+  "conditions": {
+    "mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "config": "versions/v0",
+    "split": "val",
+    "seed": 2311,
+    "runs": 3,
+    "n_tasks": 40,
+    "note": "Mock is deterministic, so every run gives the same result; pass@3 equals pass^3. A live run would be needed to see variance."
+  },
+  "per_run_pass": [
+    20,
+    20,
+    20
+  ],
+  "pass_at_3": 0.5,
+  "pass_all_3": 0.5,
+  "tasks_with_changing_result": 0,
+  "drift_series": {
+    "weekly_rates": [
+      0.94,
+      0.91,
+      0.84,
+      0.79
+    ],
+    "threshold": 0.85,
+    "alerts": [
+      {
+        "week": 1,
+        "rate": 0.94,
+        "alert": false
+      },
+      {
+        "week": 2,
+        "rate": 0.91,
+        "alert": false
+      },
+      {
+        "week": 3,
+        "rate": 0.84,
+        "alert": true
+      },
+      {
+        "week": 4,
+        "rate": 0.79,
+        "alert": true
+      }
+    ]
+  },
+  "alerted_weeks": [
+    3,
+    4
+  ]
+}

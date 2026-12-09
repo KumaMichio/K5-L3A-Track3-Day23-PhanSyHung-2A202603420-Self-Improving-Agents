@@ -1,0 +1,103 @@
+{
+  "conditions": {
+    "mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "workspace": "separate copy of the core repo, core evidence untouched",
+    "k": 5,
+    "candidate_source": "one-line lessons taken from the three dev clusters (chunk:edge_empty, dedupe:edge_order, moving_average:edge_window), alone and combined; all five pass the guard",
+    "selection_rule": "highest pass count on val; tie broken by fewer tokens per task. val_b is used only to recheck the selected candidate"
+  },
+  "v0_baseline": {
+    "val_pass": 20,
+    "val_b_pass": 7,
+    "val_b_n": 20
+  },
+  "candidates": [
+    {
+      "candidate": "s2_1",
+      "lessons": "chunk",
+      "val_pass": 20,
+      "val_n": 40,
+      "val_tokens_per_task": 505.8,
+      "val_pairs_vs_v0": {
+        "b": 4,
+        "c": 4
+      },
+      "val_b_pass_descriptive_only": 9,
+      "val_b_n": 20
+    },
+    {
+      "candidate": "s2_2",
+      "lessons": "dedupe",
+      "val_pass": 24,
+      "val_n": 40,
+      "val_tokens_per_task": 507.1,
+      "val_pairs_vs_v0": {
+        "b": 10,
+        "c": 6
+      },
+      "val_b_pass_descriptive_only": 14,
+      "val_b_n": 20
+    },
+    {
+      "candidate": "s2_3",
+      "lessons": "moving_average",
+      "val_pass": 16,
+      "val_n": 40,
+      "val_tokens_per_task": 500.9,
+      "val_pairs_vs_v0": {
+        "b": 4,
+        "c": 8
+      },
+      "val_b_pass_descriptive_only": 9,
+      "val_b_n": 20
+    },
+    {
+      "candidate": "s2_4",
+      "lessons": "chunk+dedupe",
+      "val_pass": 26,
+      "val_n": 40,
+      "val_tokens_per_task": 546.75,
+      "val_pairs_vs_v0": {
+        "b": 7,
+        "c": 1
+      },
+      "val_b_pass_descriptive_only": 9,
+      "val_b_n": 20
+    },
+    {
+      "candidate": "s2_5",
+      "lessons": "chunk+dedupe+moving_average",
+      "val_pass": 29,
+      "val_n": 40,
+      "val_tokens_per_task": 583.23,
+      "val_pairs_vs_v0": {
+        "b": 14,
+        "c": 5
+      },
+      "val_b_pass_descriptive_only": 14,
+      "val_b_n": 20
+    }
+  ],
+  "selected": {
+    "candidate": "s2_5",
+    "val_pass": 29,
+    "val_b_pass": 14,
+    "val_b_n": 20,
+    "val_b_pairs_vs_v0": {
+      "b": 9,
+      "c": 2
+    },
+    "val_b_tokens_per_task": 574.55,
+    "v0_val_b_tokens_per_task": 459.05
+  },
+  "simulation": {
+    "true_rate": 0.6,
+    "mean_best": 0.69013,
+    "trials": 5000,
+    "expected_mean_best_in_task_text": 0.689,
+    "reading": "For 5 equally good candidates with true rate 60% on 40 tasks, the best val score is about 69% on average, about 9 pp above the truth."
+  },
+  "interpretation": "The selected candidate was 29/40 on val (72.5%) against 20/40 for v0, and 14/20 on val_b against 7/20 for v0, so the gain held up on the recheck set. With 20 tasks val_b is small: 7 more passes is a large margin but its CI is wide. Candidates are not equally good here (they target different failure clusters), so the simulation's equal-quality assumption does not hold, and its optimism estimate is only a reference. The recheck also shows val and val_b can disagree: s2_3 was below v0 on val (16/40) and above v0 on val_b (9/20 vs 7/20). The selected candidate also raises tokens per task by about 25% (574.55 vs 459.05 on val_b, 583.23 vs 466.55 on val), which is above the 20% limit in the core PREREG, so it would be rejected by the core gate even though its pass rate held up.",
+  "raw_evidence": "results/stretch/ (per-candidate traces on val and val_b, candidate diffs)"
+}
