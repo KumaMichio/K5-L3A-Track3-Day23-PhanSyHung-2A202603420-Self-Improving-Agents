@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 
 
@@ -23,7 +24,18 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    rows = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError("Mỗi dòng trace phải là một object JSON")
+            if row.get("split") != "dev":
+                raise SplitError(f"Chỉ được dùng trace dev, gặp split={row.get('split')!r}")
+            rows.append(row)
+    return rows
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +50,22 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if min_size < 1:
+        raise ValueError("min_size phải >= 1")
+    if any(row.get("split") != "dev" for row in rows):
+        raise SplitError("Chỉ được gom cụm từ trace dev")
+    groups: dict[str, dict] = {}
+    for row in rows:
+        if row.get("passed") or not row.get("failed_tags"):
+            continue
+        key = f"{row['family']}:{row['failed_tags'][0]}"
+        group = groups.setdefault(key, {"task_ids": [], "evidence": []})
+        if row["task_id"] in group["task_ids"]:
+            continue
+        group["task_ids"].append(row["task_id"])
+        for event in row.get("events", []):
+            if event.get("type") == "test_result" and not event.get("passed"):
+                group["evidence"].append({"task_id": row["task_id"], "split": row["split"], "event": event})
+    return [Cluster(key=key, task_ids=group["task_ids"], evidence=group["evidence"])
+            for key, group in sorted(groups.items())
+            if len(group["task_ids"]) >= min_size and len(group["evidence"]) >= 2]
