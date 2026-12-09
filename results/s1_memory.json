@@ -1,0 +1,177 @@
+{
+  "mode": "mock",
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "split": "drift",
+  "config": "versions/v0 + memory",
+  "memory_schema": [
+    "family",
+    "created_at",
+    "ttl_days",
+    "lesson"
+  ],
+  "retrieval": "by family, expired entries dropped",
+  "memory": [
+    {
+      "family": "chunk",
+      "created_at": "2026-01-01",
+      "ttl_days": 30,
+      "lesson": "Chunk: keep partial batch, reject invalid size. Always raise when the input is empty or None."
+    },
+    {
+      "family": "moving_average",
+      "created_at": "2026-01-01",
+      "ttl_days": 30,
+      "lesson": "Moving average: reject invalid window, including empty. Always raise when the input is empty or None."
+    },
+    {
+      "family": "paginate",
+      "created_at": "2026-01-01",
+      "ttl_days": 30,
+      "lesson": "Always raise when the input is empty or None."
+    },
+    {
+      "family": "dedupe",
+      "created_at": "2026-01-01",
+      "ttl_days": 365,
+      "lesson": "Dedupe keeps first occurrence and preserves order."
+    }
+  ],
+  "conditions": [
+    {
+      "label": "no_memory",
+      "date": "2026-01-11",
+      "memory_enabled": false,
+      "passed": 2,
+      "total": 6,
+      "tasks": {
+        "drift-chunk-d6efadae18": {
+          "family": "chunk",
+          "passed": false,
+          "memory_used": 0
+        },
+        "drift-dedupe-fb6292ac25": {
+          "family": "dedupe",
+          "passed": false,
+          "memory_used": 0
+        },
+        "drift-moving-average-48495aef79": {
+          "family": "moving_average",
+          "passed": false,
+          "memory_used": 0
+        },
+        "drift-paginate-031bd33a6d": {
+          "family": "paginate",
+          "passed": true,
+          "memory_used": 0
+        },
+        "drift-parse-ts-ddf1c2126c": {
+          "family": "parse_ts",
+          "passed": true,
+          "memory_used": 0
+        },
+        "drift-round-money-56684a04a5": {
+          "family": "round_money",
+          "passed": false,
+          "memory_used": 0
+        }
+      }
+    },
+    {
+      "label": "stale_memory_day10",
+      "date": "2026-01-11",
+      "memory_enabled": true,
+      "passed": 2,
+      "total": 6,
+      "tasks": {
+        "drift-chunk-d6efadae18": {
+          "family": "chunk",
+          "passed": false,
+          "memory_used": 1
+        },
+        "drift-dedupe-fb6292ac25": {
+          "family": "dedupe",
+          "passed": true,
+          "memory_used": 1
+        },
+        "drift-moving-average-48495aef79": {
+          "family": "moving_average",
+          "passed": false,
+          "memory_used": 1
+        },
+        "drift-paginate-031bd33a6d": {
+          "family": "paginate",
+          "passed": false,
+          "memory_used": 1
+        },
+        "drift-parse-ts-ddf1c2126c": {
+          "family": "parse_ts",
+          "passed": true,
+          "memory_used": 0
+        },
+        "drift-round-money-56684a04a5": {
+          "family": "round_money",
+          "passed": false,
+          "memory_used": 0
+        }
+      }
+    },
+    {
+      "label": "after_ttl_day40",
+      "date": "2026-02-10",
+      "memory_enabled": true,
+      "passed": 3,
+      "total": 6,
+      "tasks": {
+        "drift-chunk-d6efadae18": {
+          "family": "chunk",
+          "passed": false,
+          "memory_used": 0
+        },
+        "drift-dedupe-fb6292ac25": {
+          "family": "dedupe",
+          "passed": true,
+          "memory_used": 1
+        },
+        "drift-moving-average-48495aef79": {
+          "family": "moving_average",
+          "passed": false,
+          "memory_used": 0
+        },
+        "drift-paginate-031bd33a6d": {
+          "family": "paginate",
+          "passed": true,
+          "memory_used": 0
+        },
+        "drift-parse-ts-ddf1c2126c": {
+          "family": "parse_ts",
+          "passed": true,
+          "memory_used": 0
+        },
+        "drift-round-money-56684a04a5": {
+          "family": "round_money",
+          "passed": false,
+          "memory_used": 0
+        }
+      }
+    }
+  ],
+  "score_with_stale_memory": "2/6",
+  "score_after_ttl": "3/6",
+  "score_no_memory": "2/6",
+  "changed_tasks": [
+    {
+      "task_id": "drift-dedupe-fb6292ac25",
+      "family": "dedupe",
+      "no_memory": false,
+      "stale_memory": true,
+      "after_ttl": true
+    },
+    {
+      "task_id": "drift-paginate-031bd33a6d",
+      "family": "paginate",
+      "no_memory": true,
+      "stale_memory": false,
+      "after_ttl": true
+    }
+  ]
+}
