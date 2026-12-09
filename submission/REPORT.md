@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Chốt ở CP2, trước khi có ứng viên hay trace val. min_net_gain=4 (+10 pp trên 40 cặp) và max_broken=2 để một mức tăng nhỏ không che việc làm hỏng bài khác; max_protected_broken=0 và max_critical=0 cố định; max_token_increase_pct=20 để chặn cải thiện bằng cách nhồi context. Bật require_significance (alpha=0,10) vì 4 cặp ròng trên 40 mẫu là bằng chứng yếu, nên p của McNemar exact phải dưới 0,10. Chấp nhận rủi ro REJECT nhầm hơn là ACCEPT nhầm. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
